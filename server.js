@@ -3,17 +3,26 @@ const http = require('http');
 // Use Render's port or fallback to 3000 for local testing
 const PORT = process.env.PORT || 3000;
 
-// Store messages as objects instead of just text
-// Example: { type: "ME", text: "hello" }
+// Store messages as objects
 let messages = [];
 
 const server = http.createServer((req, res) => {
   const url = req.url;
 
-  // Root route to check if server is running
+  // Root route
   if (url === '/') {
     res.writeHead(200, { 'Content-Type': 'text/plain' });
     res.end('Server running');
+    return;
+  }
+
+  // Reset all messages
+  if (url.startsWith('/resetMessages')) {
+    messages = [];
+    console.log('Messages have been reset');
+
+    res.writeHead(200, { 'Content-Type': 'text/plain' });
+    res.end('All messages cleared');
     return;
   }
 
@@ -27,7 +36,6 @@ const server = http.createServer((req, res) => {
       return;
     }
 
-    // Store message with type "ME"
     messages.push({ type: "ME", text: message });
     console.log('Message from ME:', message);
 
@@ -46,7 +54,6 @@ const server = http.createServer((req, res) => {
       return;
     }
 
-    // Store message with type "ADMIN"
     messages.push({ type: "ADMIN", text: message });
     console.log('Message from ADMIN:', message);
 
@@ -59,7 +66,6 @@ const server = http.createServer((req, res) => {
   if (url === '/messages') {
     res.writeHead(200, { 'Content-Type': 'text/plain' });
 
-    // Format based on type
     const formatted = messages.map(m => {
       if (m.type === "ME") {
         return "MESSAGEFROMME," + m.text;
@@ -72,7 +78,7 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // Fallback for unknown routes
+  // Fallback
   res.writeHead(404, { 'Content-Type': 'text/plain' });
   res.end('Not found');
 });
